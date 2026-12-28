@@ -1,4 +1,187 @@
-<!DOCTYPE html><html lang="zh-CN"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.ico" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/favicon.ico" media="(prefers-color-scheme: light)"><link rel="icon" type="image/x-icon" href="/favicon.ico"><meta name="generator" content="Astro v5.18.2"><!-- Font preloads --><link rel="preload" href="/_astro/inter-latin-400-normal.C38fXH4l.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/inter-latin-600-normal.LgqL8muc.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/lora-latin-400-normal.DnxXpLNu.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/lora-latin-600-normal.B-3RcLOQ.woff2" as="font" type="font/woff2" crossorigin><!-- Canonical URL --><link rel="canonical" href="https://yonagi04.github.io/blog/caffine/"><!-- RSS auto-discovery --><link rel="alternate" type="application/rss+xml" title="Java最强本地缓存——Caffeine | Yonagi's Sekai | RSS" href="/rss.xml"><!-- Primary Meta Tags --><title>Java最强本地缓存——Caffeine | Yonagi&#39;s Sekai</title><meta name="title" content="Java最强本地缓存——Caffeine | Yonagi's Sekai"><meta name="description" content="Article: Java最强本地缓存——Caffeine"><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://yonagi04.github.io/blog/caffine/"><meta property="og:title" content="Java最强本地缓存——Caffeine | Yonagi's Sekai"><meta property="og:description" content="Article: Java最强本地缓存——Caffeine"><!-- Twitter --><meta property="twitter:card" content="summary"><meta property="twitter:url" content="https://yonagi04.github.io/blog/caffine/"><meta property="twitter:title" content="Java最强本地缓存——Caffeine | Yonagi's Sekai"><meta property="twitter:description" content="Article: Java最强本地缓存——Caffeine"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js"></script><script type="module">document.addEventListener("astro:before-swap",e=>[...e.newDocument.head.querySelectorAll('link[as="font"]')].forEach(o=>o.remove()));</script><script>
+<!DOCTYPE html><html lang="zh-CN"> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!-- Anthropic / Claude crawler opt-out meta directives --><meta name="ClaudeBot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="Claude-User" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="Claude-SearchBot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="Claude-Web" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="anthropic-ai" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><!-- Synchronous client protocol header & runtime guard (NO CLAUDE) --><script data-astro-rerun>(function () {
+  try {
+    var rawPath = (window.location.pathname || "")
+      .replace(/\/index\.html$/i, "")
+      .replace(/\/+$/, "")
+      .toLowerCase();
+    if (rawPath === "/no-claude") return;
+
+    var TARGET = "/no-claude/";
+    var HOST_RE = /^(?:[a-z0-9-]+\.)*(?:claude\.ai|claude\.com|anthropic\.com)$/i;
+    var UA_RULES = [
+      { re: /claudebot/i, rule: "User-Agent: ClaudeBot (Anthropic Training Crawler)" },
+      { re: /claude-searchbot/i, rule: "User-Agent: Claude-SearchBot (Anthropic Search Indexer)" },
+      { re: /claude-user/i, rule: "User-Agent: Claude-User (Anthropic Fetch Agent)" },
+      { re: /claude-web/i, rule: "User-Agent: Claude-Web (Anthropic Web Crawler)" },
+      { re: /anthropic-ai/i, rule: "User-Agent: anthropic-ai (Anthropic Crawler)" },
+      { re: /claude[-_]?code|claude[-_]?cli/i, rule: "User-Agent: Claude Code / CLI Client" },
+      { re: /\bclaude\/[\w.-]+/i, rule: "User-Agent: Claude Desktop / Embedded Client" },
+      { re: /@anthropic|anthropic[-_/\s]/i, rule: "User-Agent: Anthropic SDK / Client" },
+      { re: /claude|anthropic/i, rule: "User-Agent: Suspected Claude Crawler or Client" }
+    ];
+
+    function matchClaudeHost(urlStr) {
+      if (!urlStr) return null;
+      try {
+        var host = new URL(urlStr).hostname.toLowerCase();
+        return HOST_RE.test(host) ? host : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function detectSync() {
+      var nav = window.navigator || {};
+      var ua = String(nav.userAgent || "");
+      var appVer = String(nav.appVersion || "");
+      var combined = (ua + " " + appVer).trim();
+
+      for (var i = 0; i < UA_RULES.length; i++) {
+        if (UA_RULES[i].re.test(combined)) {
+          return { rule: UA_RULES[i].rule, detail: ua || combined };
+        }
+      }
+
+      var uaData = nav.userAgentData;
+      if (uaData && Array.isArray(uaData.brands)) {
+        for (var b = 0; b < uaData.brands.length; b++) {
+          var entry = uaData.brands[b];
+          if (entry && typeof entry.brand === "string" && /claude|anthropic/i.test(entry.brand)) {
+            return {
+              rule: "Sec-CH-UA: Client Hints Brand Match",
+              detail: entry.brand + (entry.version ? "/" + entry.version : "")
+            };
+          }
+        }
+      }
+
+      var refHost = matchClaudeHost(document.referrer);
+      if (refHost) {
+        return {
+          rule: "Referer: Claude / Anthropic Client Origin",
+          detail: refHost
+        };
+      }
+
+      var ancestors = window.location && window.location.ancestorOrigins;
+      if (ancestors && ancestors.length) {
+        for (var a = 0; a < ancestors.length; a++) {
+          var ancHost = matchClaudeHost(ancestors[a]);
+          if (ancHost) {
+            return {
+              rule: "Frame-Ancestor: Embedded in Claude / Anthropic Client",
+              detail: ancHost
+            };
+          }
+        }
+      }
+
+      var wClaude = window.claude;
+      if (
+        typeof wClaude === "object" &&
+        wClaude !== null &&
+        (typeof wClaude.complete === "function" || typeof wClaude.sendMessage === "function")
+      ) {
+        return {
+          rule: "Runtime: Claude Embedded Sandbox / WebView",
+          detail: "window.claude runtime bridge detected"
+        };
+      }
+
+      return null;
+    }
+
+    var blocked = false;
+    function enforceBlock(hit) {
+      if (blocked) return;
+      blocked = true;
+
+      try {
+        window.sessionStorage.setItem("no_claude_rule", hit.rule || "Blocked by NO CLAUDE policy");
+        window.sessionStorage.setItem("no_claude_detail", hit.detail || "");
+        window.sessionStorage.setItem("no_claude_ua", String((window.navigator && window.navigator.userAgent) || ""));
+        window.sessionStorage.setItem("no_claude_path", String(window.location.pathname + window.location.search));
+        window.sessionStorage.setItem("no_claude_time", new Date().toISOString());
+      } catch (e) {
+        /* sessionStorage unavailable in restricted sandbox */
+      }
+
+      var root = document.documentElement;
+      if (root) {
+        root.setAttribute("data-no-claude-blocked", "true");
+        root.style.setProperty("display", "none", "important");
+        root.style.setProperty("visibility", "hidden", "important");
+      }
+
+      try {
+        window.stop();
+      } catch (e) {
+        /* ignore if unsupported */
+      }
+
+      try {
+        window.location.replace(TARGET);
+      } catch (e) {
+        window.location.href = TARGET;
+      }
+
+      window.setTimeout(function () {
+        if (!document.documentElement) return;
+        document.title = "403 Forbidden | NO CLAUDE";
+        document.documentElement.innerHTML =
+          "<head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>403 Forbidden | NO CLAUDE</title>" +
+          "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#18181b;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center}.box{max-width:560px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.08);border-radius:12px;padding:32px}h1{margin:0 0 12px;font-size:28px;letter-spacing:.04em;color:#fca5a5}p{margin:8px 0;line-height:1.65;color:#d4d4d8;font-size:14px}code{font-size:12px;color:#fca5a5}</style></head>" +
+          "<body><div class=\"box\"><h1>403 · NO CLAUDE</h1>" +
+          "<p style=\"font-weight:700;color:#fecaca\">个人主张：“Anthropic作为反人类的企业，必须被毁灭。”</p>" +
+          "<p>本站禁止任何 Claude / Anthropic 爬虫及 Claude 客户端访问。</p>" +
+          "<p>This website strictly prohibits access from all Anthropic / Claude crawlers and Claude client environments.</p>" +
+          "</div></body>";
+        document.documentElement.style.removeProperty("display");
+        document.documentElement.style.removeProperty("visibility");
+      }, 100);
+    }
+
+    var syncHit = detectSync();
+    if (syncHit) {
+      enforceBlock(syncHit);
+      return;
+    }
+
+    var uaData = window.navigator && window.navigator.userAgentData;
+    if (uaData && typeof uaData.getHighEntropyValues === "function") {
+      uaData
+        .getHighEntropyValues(["fullVersionList", "model", "uaFullVersion"])
+        .then(function (high) {
+          if (!high) return;
+          var list = high.fullVersionList;
+          if (Array.isArray(list)) {
+            for (var i = 0; i < list.length; i++) {
+              var item = list[i];
+              if (item && typeof item.brand === "string" && /claude|anthropic/i.test(item.brand)) {
+                enforceBlock({
+                  rule: "Sec-CH-UA-Full-Version-List: High-Entropy Brand Match",
+                  detail: item.brand + (item.version ? "/" + item.version : "")
+                });
+                return;
+              }
+            }
+          }
+          var extra = [high.model || "", high.uaFullVersion || ""].join(" ");
+          if (/claude|anthropic/i.test(extra)) {
+            enforceBlock({
+              rule: "Sec-CH-UA: High-Entropy Client Hint Match",
+              detail: extra.trim()
+            });
+          }
+        })
+        .catch(function () {
+          /* ignore */
+        });
+    }
+  } catch (e) {
+    /* fail open for normal browsers on unexpected runtime errors */
+  }
+})();</script><link rel="icon" type="image/svg+xml" href="/favicon.ico" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/favicon.ico" media="(prefers-color-scheme: light)"><link rel="icon" type="image/x-icon" href="/favicon.ico"><meta name="generator" content="Astro v5.18.2"><!-- Font preloads --><link rel="preload" href="/_astro/inter-latin-400-normal.C38fXH4l.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/inter-latin-600-normal.LgqL8muc.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/lora-latin-400-normal.DnxXpLNu.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/lora-latin-600-normal.B-3RcLOQ.woff2" as="font" type="font/woff2" crossorigin><!-- Canonical URL --><link rel="canonical" href="https://yonagi04.github.io/blog/caffine/"><!-- RSS auto-discovery --><link rel="alternate" type="application/rss+xml" title="Java最强本地缓存——Caffeine | Yonagi's Sekai | RSS" href="/rss.xml"><!-- Primary Meta Tags --><title>Java最强本地缓存——Caffeine | Yonagi&#39;s Sekai</title><meta name="title" content="Java最强本地缓存——Caffeine | Yonagi's Sekai"><meta name="description" content="Article: Java最强本地缓存——Caffeine"><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://yonagi04.github.io/blog/caffine/"><meta property="og:title" content="Java最强本地缓存——Caffeine | Yonagi's Sekai"><meta property="og:description" content="Article: Java最强本地缓存——Caffeine"><!-- Twitter --><meta property="twitter:card" content="summary"><meta property="twitter:url" content="https://yonagi04.github.io/blog/caffine/"><meta property="twitter:title" content="Java最强本地缓存——Caffeine | Yonagi's Sekai"><meta property="twitter:description" content="Article: Java最强本地缓存——Caffeine"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.CDGfc0hd.js"></script><script type="module">document.addEventListener("astro:before-swap",e=>[...e.newDocument.head.querySelectorAll('link[as="font"]')].forEach(o=>o.remove()));</script><script>
   function init() {
     preloadTheme();
     onScroll();
@@ -106,7 +289,8 @@ function toggleTheme(dark) {
   document.addEventListener("DOMContentLoaded", () => init());
   document.addEventListener("astro:after-swap", () => init());
   preloadTheme();
-</script><link rel="stylesheet" href="https://unpkg.com/katex@0.16.4/dist/katex.min.css" crossorigin="anonymous"><link rel="stylesheet" href="/_astro/_slug_.wI8dYpqV.css">
+</script><link rel="stylesheet" href="https://unpkg.com/katex@0.16.4/dist/katex.min.css" crossorigin="anonymous"><link rel="stylesheet" href="/_astro/_slug_.CGhJHjCW.css">
+<link rel="stylesheet" href="/_astro/_slug_.BKsmAiv7.css">
 <style>.code-block-wrapper:hover .copy-btn{opacity:1}.dark .copy-btn{background:#ffffff1a;color:#fff9}
 </style></head> <body> <header> <div class="mx-auto max-w-screen-lg px-5">  <div class="flex flex-wrap gap-y-2 justify-between"> <a href="/">  <div class="font-semibold text-lg"> Yonagi&#39;s Sekai </div>  </a> <nav class="flex gap-1"> <a href="/blog">  <div class="text-md">
 Blog
